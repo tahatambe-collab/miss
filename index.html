@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>miss you</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Lora:ital,wght@0,400;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#080807;--white:#f4f1ed;--muted:#6b6560;
+  --accent:#c9a98a;--card:#11100e;--border:rgba(255,255,255,0.07);
+}
+html,body{
+  height:100%;
+  color:var(--white);
+  font-family:'DM Sans',sans-serif;
+  font-weight:300;
+  overflow:hidden;
+
+  background:
+    linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+    url('faded heart.jpg') no-repeat center center/cover;
+}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;opacity:0;pointer-events:none;
+  transition:opacity .8s ease;overflow:hidden}
+.screen.active{opacity:1;pointer-events:all}
+.pill{background:none;border:1px solid var(--border);color:var(--muted);
+  font-family:'DM Sans',sans-serif;font-size:.72rem;letter-spacing:.14em;
+  text-transform:uppercase;padding:.75rem 1.8rem;border-radius:100px;cursor:pointer;
+  transition:color .3s,border-color .3s}
+.pill:hover{color:var(--white);border-color:rgba(255,255,255,.22)}
+.fi{opacity:0;transform:translateY(12px);transition:opacity .7s ease,transform .7s ease}
+.fi.show{opacity:1;transform:none}
+
+/* ── progress dots ── */
+#dots{position:fixed;bottom:1.1rem;left:50%;transform:translateX(-50%);
+  display:flex;gap:.45rem;z-index:100;pointer-events:none}
+.dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.18);transition:background .4s,transform .4s}
+.dot.on{background:rgba(255,255,255,.65);transform:scale(1.2)}
+
+/* noise */
+#noise{position:fixed;inset:0;pointer-events:none;z-index:200;opacity:.02;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:150px}
+
+/* ════ S1 SPLIT ════ */
+#s1{background: rgba(0,0,0,0.6);;padding:0}
+.s1h{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;
+  justify-content:center;padding:2.4rem 1.5rem 1.2rem;z-index:2}
+.s1lbl{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+  flex:1;transition:opacity .6s,transform .6s}
+.s1lbl.L{text-align:right;padding-right:1.2rem}
+.s1lbl.R{text-align:left;padding-left:1.2rem}
+.s1dt{width:1px;height:26px;background:var(--border)}
+.s1body{position:relative;width:100%;height:100%;display:flex}
+.s1col{flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(5rem,14vw,8rem) clamp(1.2rem,4vw,3rem) 3rem;gap:2rem}
+.s1col.L{align-items:flex-end;text-align:right}
+.s1col.R{align-items:flex-start;text-align:left}
+.s1ln{font-size:clamp(1rem,3.4vw,1.3rem);line-height:1.55;color:var(--white)}
+.s1ln.d{color:var(--muted);font-size:clamp(.9rem,2.8vw,1.1rem)}
+.s1vd{position:absolute;top:0;bottom:0;left:50%;width:1px;background:var(--border);
+  transform:scaleY(0);transform-origin:top;transition:transform .8s cubic-bezier(.16,1,.3,1)}
+.s1vd.g{transform:scaleY(1)}
+#s1nx{position:absolute;bottom:2.2rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.45rem;
+  background:none;border:none;color:var(--muted);font-family:'DM Sans',sans-serif;
+  font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+#s1nx svg{animation:bnc 1.6s ease-in-out infinite}
+@keyframes bnc{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+
+/* ════ S2 POLAROIDS ════ */
+#s2{background: rgba(0,0,0,0.75);;flex-direction:column;gap:0;padding:1.5rem 1rem 1rem}
+.s2ttl{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);
+  margin-bottom:1.5rem;text-align:center}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(7px,2.2vw,14px);
+  width:100%;max-width:390px}
+.pol{background:#e8e0d4;border-radius:3px;padding:clamp(5px,1.8vw,9px) clamp(5px,1.8vw,9px) clamp(18px,5vw,28px);
+  cursor:pointer;transform-origin:center;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s;
+  position:relative;min-height:90px}
+.pol:nth-child(1){transform:rotate(-3deg)}
+.pol:nth-child(2){transform:rotate(1.5deg) translateY(-4px)}
+.pol:nth-child(3){transform:rotate(-1deg)}
+.pol:nth-child(4){transform:rotate(2deg) translateY(2px)}
+.pol:nth-child(5){transform:rotate(-2.5deg) translateY(-3px)}
+.pol:nth-child(6){transform:rotate(1deg)}
+.pol:hover{transform:rotate(0deg) scale(1.06) translateY(-4px)!important;
+  box-shadow:0 16px 40px rgba(0,0,0,.6);z-index:10}
+.pol-f,.pol-b{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:5px;border-radius:3px;
+  transition:opacity .4s}
+.pol-b{opacity:0;background:#ede5d8}
+.pol.fl .pol-f{opacity:0}
+.pol.fl .pol-b{opacity:1}
+.pol-img{font-size:clamp(1.4rem,5vw,1.8rem);margin-bottom:4px}
+.pol-cap{font-family:'Caveat',cursive;font-size:clamp(.72rem,2.5vw,.9rem);color:#4a3f35;text-align:center;line-height:1.3}
+.pol-btxt{font-family:'Caveat',cursive;font-size:clamp(.7rem,2.4vw,.88rem);color:#4a3f35;text-align:center;line-height:1.4;padding:2px}
+.polhint{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:1rem;text-align:center}
+
+/* ════ S3 MISSED CALL ════ */
+#s3{background: rgba(0,0,0,0.75);;flex-direction:column;gap:0;padding:2rem 1.5rem}
+.pnotif{width:min(88vw,340px);background:#1c1c1e;border-radius:18px;
+  padding:1.2rem 1.4rem;display:flex;flex-direction:column;gap:.6rem;
+  border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.ntop{display:flex;align-items:center;gap:.7rem}
+.napp{width:28px;height:28px;background:#1c8c1c;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.nname{font-size:.72rem;color:rgba(235,235,245,.8);letter-spacing:.02em}
+.ntime{margin-left:auto;font-size:.7rem;color:rgba(235,235,245,.6)}
+.ntitle{font-size:.92rem;color:#ebebf5;font-weight:400;margin-bottom:.25rem}
+.nsub{font-size:.8rem;color:rgba(235,235,245,.6);line-height:1.5}
+.macts{display:flex;gap:.8rem;margin-top:.4rem}
+.mbtn{flex:1;padding:.55rem;border-radius:10px;font-size:.8rem;cursor:pointer;
+  font-family:'DM Sans',sans-serif;border:none;transition:opacity .2s,transform .15s}
+.mbtn:active{transform:scale(.96)}
+.mbtn.cb{background:#2563eb;color:#fff}
+.mbtn.vm{background:#3a3a3c;color:#ebebf5}
+.vmpanel{width:min(88vw,340px);background:var(--card);border-radius:18px;
+  padding:1.4rem;border:1px solid var(--border);margin-top:1rem;
+  display:none;flex-direction:column;gap:.9rem;
+  box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.vmh{display:flex;align-items:center;gap:.8rem}
+.vmav{width:36px;height:36px;border-radius:50%;background:#2a2a2e;
+  display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.vmname{font-size:.9rem;color:var(--white)}
+.vmdur{font-size:.72rem;color:var(--muted);margin-top:.1rem}
+.vmwv{display:flex;align-items:center;gap:3px;height:36px;cursor:pointer}
+.vb{width:3px;border-radius:2px;background:rgba(255,255,255,.15);transition:background .25s}
+.vb.p{background:var(--accent)}
+.vmprog{font-size:.7rem;color:var(--muted);text-align:right}
+.vmtxt{font-family:'Lora',serif;font-style:italic;font-size:clamp(.85rem,3.2vw,.95rem);
+  color:#ccc;line-height:1.8;display:none}
+.vmtxt span{opacity:0;transition:opacity .5s ease}
+.vmtxt span.s{opacity:1}
+
+/* ════ S4 JAR ════ */
+#s4{background: rgba(0,0,0,0.6);;flex-direction:column;gap:0;padding:1.5rem 1rem}
+.jarttl{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem;text-align:center}
+.jarwrap{position:relative;width:min(90vw,260px);height:clamp(200px,55vw,240px)}
+.jarsv{width:100%;height:100%}
+.notepile{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);
+  width:76%;height:52%;display:flex;flex-wrap:wrap;gap:4px;
+  align-items:flex-end;justify-content:center;pointer-events:none}
+.jn{width:clamp(28px,9vw,36px);height:clamp(28px,9vw,36px);border-radius:2px;
+  cursor:pointer!important;pointer-events:all;display:flex;align-items:center;
+  justify-content:center;font-size:.7rem;border:none;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.jn:hover{transform:translateY(-10px) scale(1.15)!important}
+.jn.used{opacity:.35;transform:scale(.8)!important;pointer-events:none}
+.unfold{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(8,8,7,.85);z-index:50;opacity:0;pointer-events:none;
+  transition:opacity .35s;padding:1.5rem}
+.unfold.open{opacity:1;pointer-events:all}
+.unfold-card{background:#f5eedd;border-radius:12px;padding:1.6rem;max-width:290px;width:100%;
+  transform:scale(.88) rotate(-1deg);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.unfold.open .unfold-card{transform:scale(1) rotate(0deg)}
+.unfold-txt{font-family:'Caveat',cursive;font-size:clamp(1.1rem,4.5vw,1.3rem);color:#3a2e22;line-height:1.8}
+.unfold-cls{margin-top:1rem;background:none;border:1px solid #c8bfb4;color:#7a6a5a;
+  font-family:'DM Sans',sans-serif;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+  padding:.6rem 1.4rem;border-radius:100px;cursor:pointer;width:100%}
+.jarhint{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:.8rem;text-align:center}
+
+/* ════ S5 DRAFTS ════ */
+#s5{background: rgba(0,0,0,0.6);;flex-direction:column;gap:0;padding:1.5rem 1rem}
+.drhdr{display:flex;align-items:center;justify-content:space-between;
+  width:min(92vw,380px);margin-bottom:.9rem;padding:0 .2rem}
+.drlbl{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.drct{font-size:.68rem;color:var(--muted)}
+.drlist{width:min(92vw,380px);display:flex;flex-direction:column;gap:.55rem;
+  max-height:52vh;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.drlist::-webkit-scrollbar{display:none}
+.drit{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:.9rem 1rem;cursor:pointer;transition:border-color .25s,background .25s;
+  display:flex;flex-direction:column;gap:.3rem}
+.drit:hover{border-color:rgba(255,255,255,.14);background:#181612}
+.drmeta{display:flex;align-items:center;justify-content:space-between}
+.drto{font-size:.68rem;color:var(--muted);letter-spacing:.06em}
+.drts{font-size:.68rem;color:var(--muted)}
+.drsub{font-size:.88rem;color:var(--white);font-weight:400}
+.drpv{font-size:.78rem;color:var(--muted);line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drex{display:none;font-family:'Lora',serif;font-style:italic;
+  font-size:clamp(.83rem,3vw,.93rem);color:#b0a89e;line-height:1.8;
+  margin-top:.45rem;border-top:1px solid var(--border);padding-top:.7rem}
+.drit.op .drpv{display:none}
+.drit.op .drex{display:block}
+.drit.op{border-color:rgba(201,169,138,.2)}
+
+/* ════ S6 SKY ════ */
+#s6{background: rgba(0,0,0,0.6);;flex-direction:column;gap:0;padding:2rem 1.5rem}
+.skyw{display:flex;gap:clamp(.8rem,4vw,2rem);align-items:flex-start;justify-content:center;width:100%}
+.skyc{display:flex;flex-direction:column;align-items:center;gap:.45rem}
+.skycan{width:clamp(110px,28vw,135px);height:clamp(110px,28vw,135px);
+  border-radius:50%;overflow:hidden;position:relative;border:1px solid var(--border)}
+.skyname{font-size:.67rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.skytmp{font-family:'Caveat',cursive;font-size:clamp(1.35rem,5vw,1.7rem);color:var(--white)}
+.skycond{font-size:.73rem;color:var(--muted)}
+.skydiv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;padding-top:1.4rem}
+.skyhrt{font-size:1rem;color:var(--accent);animation:pls 2s ease-in-out infinite}
+@keyframes pls{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.skysame{font-size:.67rem;letter-spacing:.1em;color:var(--muted);text-align:center;max-width:55px;line-height:1.5}
+.skypoem{font-family:'Caveat',cursive;font-size:clamp(1rem,3.8vw,1.2rem);
+  color:var(--white);text-align:center;margin-top:1.2rem;line-height:1.8;max-width:310px;min-height:2rem}
+
+/* ════ S7 DOODLE ════ */
+#s7{background: rgba(0,0,0,0.6);;flex-direction:column;gap:0;padding:1.2rem 1rem 1rem}
+.dlbl{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:.8rem;text-align:center}
+.cwrap{position:relative;width:min(90vw,340px);border-radius:14px;overflow:hidden;
+  border:1px solid var(--border);background:#0e0d0b}
+#doodle{display:block;width:100%;height:clamp(155px,42vw,195px);cursor:crosshair;touch-action:none}
+.dtls{display:flex;gap:.5rem;align-items:center;padding:.65rem .6rem .35rem;flex-wrap:wrap;width:min(90vw,340px)}
+.cdot{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;
+  transition:border-color .2s,transform .2s;flex-shrink:0}
+.cdot.ac,.cdot:hover{border-color:rgba(255,255,255,.5);transform:scale(1.15)}
+.tsep{width:1px;height:18px;background:var(--border)}
+.clrb{background:none;border:1px solid var(--border);color:var(--muted);
+  font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;padding:.35rem .8rem;
+  border-radius:100px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.clrb:hover{color:var(--white);border-color:rgba(255,255,255,.2)}
+.sentov{display:none;position:absolute;inset:0;background:rgba(8,8,7,.88);
+  align-items:center;justify-content:center;flex-direction:column;gap:.5rem;border-radius:14px}
+.sentov.show{display:flex}
+.sentchk{font-size:1.8rem}
+.senttxt{font-family:'Caveat',cursive;font-size:1.1rem;color:var(--accent)}
+
+/* ════ S8 LETTER ════ */
+#s8{
+  flex-direction:column;
+  gap:0;
+  padding:2rem 1.4rem;
+  overflow-y:auto;
+
+  background:
+    linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+    url('faded heart.jpg') no-repeat center center/cover;
+}
+.openbtn{background:none;border:1px solid rgba(255,255,255,.12);color:var(--white);
+  font-family:'DM Sans',sans-serif;font-size:.85rem;letter-spacing:.1em;padding:.9rem 2.2rem;
+  border-radius:100px;cursor:pointer;transition:background .3s,border-color .3s}
+.openbtn:hover{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.22)}
+.lcard{width:min(92vw,410px);background:#13110f;border:1px solid rgba(201,169,138,.15);
+  border-radius:20px;padding:clamp(1.5rem,5vw,2.5rem);display:none;flex-direction:column;gap:1.3rem;
+  opacity:0;transform:translateY(18px) scale(.97);
+  transition:opacity .7s,transform .7s;box-shadow:0 40px 80px -20px rgba(0,0,0,.7)}
+.lcard.vis{display:flex}
+.lcard.shw{opacity:1;transform:none}
+.lcfrom{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.lcmsg{font-family:'Caveat',cursive;font-size:clamp(1.2rem,4.6vw,1.5rem);line-height:1.8;color:var(--white)}
+.lcdiv{height:1px;background:var(--border)}
+.mq{font-size:clamp(.8rem,3vw,.9rem);color:var(--muted);text-align:center}
+.mbtns{display:flex;gap:.8rem;justify-content:center}
+.mbtnr{flex:1;max-width:125px;background:none;border:1px solid var(--border);color:var(--white);
+  font-family:'DM Sans',sans-serif;font-size:.8rem;padding:.65rem .5rem;border-radius:12px;
+  cursor:pointer;transition:background .25s,border-color .25s;letter-spacing:.03em}
+.mbtnr:hover{background:rgba(255,255,255,.05)}
+.mrep{text-align:center;font-family:'Caveat',cursive;font-size:clamp(1rem,4vw,1.2rem);
+  color:var(--accent);min-height:1.5rem;transition:opacity .5s;opacity:0}
+.mrep.shw{opacity:1}
+
+/* ════ S9 ENDING ════ */
+#s9{background:var(--black);flex-direction:column;gap:1.1rem;padding:2rem}
+.eln{font-size:clamp(1.05rem,3.8vw,1.35rem);font-weight:300;text-align:center;line-height:1.6}
+.eln.s{color:var(--muted);font-size:clamp(.8rem,3vw,.93rem)}
+.shrrow{display:flex;gap:.8rem;margin-top:.8rem;flex-wrap:wrap;justify-content:center}
+.shrbtn{background:none;border:1px solid var(--border);color:var(--muted);
+  font-family:'DM Sans',sans-serif;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
+  padding:.6rem 1.3rem;border-radius:100px;cursor:pointer;transition:color .3s,border-color .3s}
+.shrbtn:hover{color:var(--white);border-color:rgba(255,255,255,.2)}
+.toast{font-size:.72rem;color:var(--accent);letter-spacing:.1em;opacity:0;transition:opacity .3s;text-align:center}
+.toast.shw{opacity:1}
+</style>
+</head>
+<body>
+<div id="noise"></div>
+<div id="dots"></div>
+
+<!-- S1 SPLIT -->
+<section id="s1" class="screen">
+  <div class="s1h">
+    <span class="s1lbl L fi">What I thought</span>
+    <div class="s1dt"></div>
+    <span class="s1lbl R fi">What actually happened</span>
+  </div>
+  <div class="s1body">
+    <div class="s1col L">
+      <p class="s1ln fi">"It's just 3 days"</p>
+      <p class="s1ln d fi">"I'll be fine"</p>
+      <p class="s1ln d fi">"Nothing really<br>changes"</p>
+    </div>
+    <div class="s1vd" id="s1vd"></div>
+    <div class="s1col R">
+      <p class="s1ln d fi" style="font-style:italic;letter-spacing:.1em">…</p>
+      <p class="s1ln d fi">"Checked my<br>phone again"</p>
+      <p class="s1ln d fi">"Still nothing"</p>
+      <p class="s1ln fi" style="font-style:italic">"You."</p>
+    </div>
+  </div>
+  <button id="s1nx">
+    <span>continue</span>
+    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+  </button>
+</section>
+
+<!-- S2 POLAROIDS -->
+<section id="s2" class="screen">
+  <p class="s2ttl fi">little things i kept thinking about</p>
+  <div class="pgrid" id="pgrid"></div>
+  <p class="polhint fi">tap each one</p>
+  <button class="pill fi" id="s2nx" style="margin-top:1.2rem">keep going →</button>
+</section>
+
+<!-- S3 MISSED CALL -->
+<!-- S3 MISSED CALL -->
+<section id="s3" class="screen">
+  <div class="pnotif fi" id="pnotif">
+    <div class="ntop">
+      <div class="napp">📞</div>
+      <span class="nname">Phone</span>
+      <span class="ntime">just now</span>
+    </div>
+    <div>
+      <p class="ntitle">Missed call — <em>you</em></p>
+      <p class="nsub">You called. I was probably staring at the ceiling.</p>
+    </div>
+    <div class="macts">
+      <button class="mbtn cb" id="cbbtn">Call Back</button>
+      <button class="mbtn vm" id="vmbtn">Voicemail</button>
+    </div>
+  </div>
+
+  <div class="vmpanel" id="vmpanel">
+    <div class="vmh">
+      <div class="vmav">🎙</div>
+      <div>
+        <div class="vmname">you — voicemail</div>
+        <div class="vmdur">0:34</div>
+      </div>
+    </div>
+    <div class="vmwv" id="vmwv"></div>
+    <div class="vmprog" id="vmprog">tap to play</div>
+    <div class="vmtxt" id="vmtxt"></div>
+  </div>
+
+  <button class="pill fi" id="s3nx" style="margin-top:1.4rem;opacity:0">next</button>
+</section>
+
+<!-- 🔊 REAL AUDIO -->
+<audio id="vmAudio">
+  <source src="missaudio.m4a" type="audio/mpeg">
+</audio>
+
+<!-- S4 JAR -->
+<section id="s4" class="screen">
+  <p class="jarttl fi">things i saved for you</p>
+  <div class="jarwrap fi" id="jarwrap">
+    <svg class="jarsv" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="58" y="12" width="84" height="13" rx="6" fill="#2a2820" stroke="#3a3730" stroke-width="1"/>
+      <path d="M40 44 Q38 82 38 130 Q38 188 100 193 Q162 188 162 130 Q162 82 160 44 Z" fill="#1a1915" stroke="#2e2c28" stroke-width="1.5"/>
+      <ellipse cx="100" cy="44" rx="60" ry="11" fill="#1e1d19" stroke="#3a3730" stroke-width="1.5"/>
+      <ellipse cx="82" cy="100" rx="7" ry="16" fill="rgba(255,255,255,.02)" transform="rotate(-15 82 100)"/>
+    </svg>
+    <div class="notepile" id="notepile"></div>
+  </div>
+  <p class="jarhint fi">unfold a memory</p>
+  <button class="pill fi" id="s4nx" style="margin-top:.9rem">next</button>
+</section>
+<div class="unfold" id="unfold">
+  <div class="unfold-card">
+    <p class="unfold-txt" id="unfoldtxt"></p>
+    <button class="unfold-cls" id="unfoldcls">fold it back</button>
+  </div>
+</div>
+
+<!-- S5 DRAFTS -->
+<section id="s5" class="screen">
+  <div class="drhdr fi">
+    <span class="drlbl">Drafts</span>
+    <span class="drct" id="drct">6 unsent</span>
+  </div>
+  <div class="drlist" id="drlist"></div>
+  <button class="pill fi" id="s5nx" style="margin-top:1.1rem">next</button>
+</section>
+
+<!-- S6 SKY -->
+<section id="s6" class="screen">
+  <div class="skyw fi">
+    <div class="skyc">
+      <div class="skycan"><canvas id="skyme" width="140" height="140"></canvas></div>
+      <span class="skyname">your city</span>
+      <span class="skytmp">19°</span>
+      <span class="skycond">partly cloudy</span>
+    </div>
+    <div class="skydiv">
+      <span class="skyhrt">♥</span>
+      <span class="skysame">same sky</span>
+    </div>
+    <div class="skyc">
+      <div class="skycan"><canvas id="skyyou" width="140" height="140"></canvas></div>
+      <span class="skyname">my city</span>
+      <span class="skytmp">21°</span>
+      <span class="skycond">mostly cloudy</span>
+    </div>
+  </div>
+  <p class="skypoem fi" id="skypoem"></p>
+  <button class="pill fi" id="s6nx" style="margin-top:1.2rem">next</button>
+</section>
+
+<!-- S7 DOODLE -->
+<section id="s7" class="screen">
+  <p class="dlbl fi">draw something for me</p>
+  <div class="cwrap fi">
+    <canvas id="doodle"></canvas>
+    <div class="sentov" id="sentov">
+      <span class="sentchk">✓</span>
+      <span class="senttxt">sent ♥</span>
+    </div>
+  </div>
+  <div class="dtls fi">
+    <div class="cdot ac" style="background:#f4f1ed" data-c="#f4f1ed"></div>
+    <div class="cdot" style="background:#c9a98a" data-c="#c9a98a"></div>
+    <div class="cdot" style="background:#8fbcbb" data-c="#8fbcbb"></div>
+    <div class="cdot" style="background:#d4879c" data-c="#d4879c"></div>
+    <div class="cdot" style="background:#7fb77e" data-c="#7fb77e"></div>
+    <div class="tsep"></div>
+    <button class="clrb" id="clrb">clear</button>
+  </div>
+  <button class="pill fi" id="sdoodle" style="margin-top:.6rem;width:min(90vw,340px)">send it →</button>
+</section>
+
+<!-- S8 LETTER -->
+<section id="s8" class="screen">
+  <button class="openbtn fi" id="openbtn">Open this ✉</button>
+  <div class="lcard" id="lcard">
+    <span class="lcfrom">a note, for you —</span>
+    <p class="lcmsg" id="lcmsg"></p>
+    <div class="lcdiv"></div>
+    <p class="mq">Do you miss me?</p>
+    <div class="mbtns">
+      <button class="mbtnr" id="yesbtn">Yes 🥺</button>
+      <button class="mbtnr" id="nobtn">No</button>
+    </div>
+    <p class="mrep" id="mrep"></p>
+  </div>
+</section>
+
+<!-- S9 ENDING -->
+<section id="s9" class="screen">
+  <p class="eln fi" id="e1">Okay, that's it.</p>
+  <p class="eln fi" id="e2">Come back soon 🙂</p>
+  <p class="eln s fi" id="e3">You were missed more than you know.</p>
+  <div class="shrrow">
+    <button class="shrbtn fi" id="shrbtn">copy link</button>
+    <button class="shrbtn fi" id="rstbtn">start over</button>
+  </div>
+  <p class="toast" id="toast">link copied ✓</p>
+</section>
+
+<script>
+const G=id=>document.getElementById(id);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const TOTAL=9;
+const scrs=[...Array(TOTAL)].map((_,i)=>G(`s${i+1}`));
+let cur=0;
+
+/* dots */
+const dotsEl=G('dots');
+for(let i=0;i<TOTAL;i++){const d=document.createElement('div');d.className='dot';dotsEl.appendChild(d);}
+const dotEls=dotsEl.querySelectorAll('.dot');
+function setDot(i){dotEls.forEach((d,j)=>d.classList.toggle('on',j===i));}
+
+function go(i){scrs.forEach((s,j)=>s.classList.toggle('active',j===i));cur=i;setDot(i);}
+function fi(el,d=0){setTimeout(()=>el&&el.classList.add('show'),d);}
+function fiAll(parent){parent.querySelectorAll('.fi').forEach((el,i)=>fi(el,i*130));}
+function hideAll(parent){parent.querySelectorAll('.fi').forEach(el=>el.classList.remove('show'));}
+
+/* ── S1 ── */
+async function s1(){
+  go(0);await wait(300);
+  G('s1vd').classList.add('g');
+  await wait(400);
+  document.querySelectorAll('.s1lbl').forEach(el=>el.classList.add('show'));
+  await wait(600);
+  const lns=document.querySelectorAll('.s1ln');
+  for(let i=0;i<lns.length;i++){lns[i].classList.add('show');await wait(i<3?310:250);}
+  await wait(350);
+  G('s1nx').style.opacity='1';
+}
+G('s1nx').style.opacity='0';
+G('s1nx').style.transition='opacity .5s';
+G('s1nx').addEventListener('click',async()=>{
+  G('s1nx').style.opacity='0';
+  hideAll(G('s1'));G('s1vd').classList.remove('g');
+  document.querySelectorAll('.s1lbl').forEach(el=>el.classList.remove('show'));
+  await wait(600);s2();
+});
+
+/* ── S2 POLAROIDS ── */
+const pols=[
+  {e:'☕',f:'the café',b:'the one where\nyou said\n"this is our table"'},
+  {e:'🎵',f:'that song',b:'plays & I think of you\n Preet Re'},
+  {e:'🌙',f:'2am',b:'couldn\'t sleep.\nyou\'d know why.'},
+  {e:'📱',f:'your contact',b:'opened it 4 times.\ndidn\'t text.'},
+  {e:'🧣',f:'your touch',b:'still smells like\nyou. I cant forget it.'},
+  {e:'🌧️',f:'rainy day',b:'only wanted to\nbe inside with you'},
+];
+let flipped=new Set();
+
+async function s2(){
+  go(1);
+  const g=G('pgrid');g.innerHTML='';flipped.clear();
+  pols.forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className='pol';
+    d.innerHTML=`<div class="pol-f"><div class="pol-img">${p.e}</div><div class="pol-cap">${p.f}</div></div>
+      <div class="pol-b"><div class="pol-btxt">${p.b}</div></div>`;
+    d.style.opacity='0';
+    d.addEventListener('click',()=>{d.classList.toggle('fl');flipped.add(i);
+      if(flipped.size>=3)fi(G('s2nx'));});
+    g.appendChild(d);
+    setTimeout(()=>{d.style.transition='opacity .5s,transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s';d.style.opacity='';},250+i*110);
+  });
+  await wait(300);
+  fi(document.querySelector('#s2 .s2ttl'));
+  await wait(600);fi(document.querySelector('#s2 .polhint'));
+  setTimeout(()=>fi(G('s2nx')),5000);
+}
+G('s2nx').addEventListener('click',async()=>{hideAll(G('s2'));await wait(500);s3();});
+
+/* ── S3 MISSED CALL ── */
+/* ── S3 MISSED CALL ── */
+const vmlines=[
+  'Hey… it\'s me.',
+  'I know I could just text.',
+  'But I wanted you to hear it.',
+  'I miss you.',
+  'Like, genuinely.',
+  'Okay. That\'s all.',
+  'Come back soon.'
+];
+
+let vmgoing=false;
+
+function buildWV(){
+  const wv=G('vmwv');wv.innerHTML='';
+  [3,5,8,12,18,22,16,10,14,20,24,18,12,8,16,22,18,14,10,6,12,18,22,16,10,8,14,20,24,18,12,8,6,4,10,14,18,12,8,5,3]
+    .forEach(h=>{
+      const b=document.createElement('div');
+      b.className='vb';
+      b.style.height=h+'px';
+      wv.appendChild(b);
+    });
+}
+
+/* 🔥 UPDATED FUNCTION WITH AUDIO */
+async function playVM(){
+  if(vmgoing)return;
+  vmgoing=true;
+
+  const audio = G('vmAudio');
+  audio.currentTime = 0;
+  audio.play(); // 🔊 PLAY REAL AUDIO
+
+  G('vmprog').textContent='playing…';
+
+  const bars=G('vmwv').querySelectorAll('.vb');
+  const tx=G('vmtxt');
+  tx.style.display='block';
+
+  tx.innerHTML=vmlines.map(l=>`<span>${l} </span>`).join('');
+  const spans=tx.querySelectorAll('span');
+
+  const step=Math.ceil(bars.length/vmlines.length);
+
+  for(let i=0;i<bars.length;i++){
+    bars[i].classList.add('p');
+
+    const li=Math.floor(i/step);
+    if(i%step===0 && li<spans.length){
+      spans[li].classList.add('s');
+    }
+
+    await wait(80);
+  }
+
+  // 🎯 WAIT FOR AUDIO TO FINISH
+  audio.onended = async () => {
+    G('vmprog').textContent='0:34';
+    await wait(600);
+    G('s3nx').style.opacity='1';
+  };
+}
+
+async function s3(){
+  go(2);
+  buildWV();
+  await wait(300);
+  fi(G('pnotif'));
+}
+
+async function showVM(){
+  G('pnotif').style.opacity='.4';
+
+  const vp=G('vmpanel');
+  vp.style.display='flex';
+  vp.style.opacity='0';
+  vp.style.transition='opacity .5s';
+
+  setTimeout(()=>vp.style.opacity='1',30);
+
+  G('vmwv').addEventListener('click',playVM,{once:true});
+}
+
+G('cbbtn').addEventListener('click',async()=>{
+  G('pnotif').style.opacity='.4';
+
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:50;flex-direction:column;gap:.8rem';
+
+  d.innerHTML='<div style="font-family:\'Caveat\',cursive;font-size:1.6rem;color:#f4f1ed;text-align:center;line-height:1.6">Calling…<br><span style="font-size:.9rem;color:#6b6560">they\'re probably busy 🙃</span></div>';
+
+  document.body.appendChild(d);
+
+  await wait(2400);
+
+  d.remove();
+  showVM();
+});
+
+G('vmbtn').addEventListener('click',showVM);
+
+G('s3nx').addEventListener('click',async()=>{
+  hideAll(G('s3'));
+  G('vmpanel').style.opacity='0';
+  G('pnotif').style.opacity='0';
+  await wait(600);
+  s4();
+});
+
+/* ── S4 JAR ── */
+const mems=['the first time you laughed\nso hard you couldn\'t breathe','that one wrong turn\nthat turned out perfect.','you falling asleep\nmid-sentence. adorable.','the thing you said\nI still think about.','your face when you\'re\nconcentrating.','the silence that\nfelt like home.'];
+const ncols=['#f5d79e','#a8d8b9','#f4b8c1','#a8c8e8','#d4a8d4','#f5c89e'];
+let usedN=new Set();
+
+async function s4(){
+  go(3);usedN.clear();
+  const pile=G('notepile');pile.innerHTML='';
+  mems.forEach((m,i)=>{
+    const n=document.createElement('button');
+    n.className='jn';n.style.cssText=`background:${ncols[i]};transform:rotate(${-15+Math.random()*30}deg)`;
+    n.textContent='♥';
+    n.addEventListener('click',()=>{
+      if(usedN.has(i))return;usedN.add(i);
+      G('unfoldtxt').textContent=mems[i];
+      G('unfold').classList.add('open');n.classList.add('used');
+      if(usedN.size>=3)fi(G('s4nx'));
+    });
+    pile.appendChild(n);
+  });
+  await wait(300);
+  document.querySelectorAll('#s4 .fi').forEach((el,i)=>setTimeout(()=>el.classList.add('show'),i*140));
+  setTimeout(()=>fi(G('s4nx')),5500);
+}
+G('unfoldcls').addEventListener('click',()=>G('unfold').classList.remove('open'));
+G('s4nx').addEventListener('click',async()=>{hideAll(G('s4'));G('unfold').classList.remove('open');await wait(500);s5();});
+
+/* ── S5 DRAFTS ── */
+const drafts=[
+  {to:'You',t:'3 days ago',sub:'Hey',pv:'I was just thinking…',body:'I was just thinking about you and I started typing and then I didn\'t know how to say it without it sounding like too much.\n\nSo I didn\'t send it.'},
+  {to:'You',t:'2 days ago',sub:'No subject',pv:'Do you ever get that feeling…',body:'Do you ever get that feeling where everything reminds you of one person?\n\nYeah. That.'},
+  {to:'You',t:'yesterday, 11pm',sub:'I almost called',pv:'I had my phone open and…',body:'I had my phone open and your name highlighted and I just… closed it.\n\nNot because I didn\'t want to. Because I wanted to too much.'},
+  {to:'You',t:'last night, 2am',sub:'ok fine',pv:'I miss you. there. I said it.',body:'I miss you. There. I said it.\n\nI know it\'s been three days. I know that\'s nothing.\n\nIt still feels like a lot.'},
+  {to:'You',t:'this morning',sub:'voice note (never sent)',pv:'[Recording — 0:18]',body:'[I pressed record and just sat there for 18 seconds and then deleted it.]\n\nI think I was going to say something honest.\n\nMaybe next time.'},
+  {to:'You',t:'just now',sub:'this whole thing',pv:'okay so I built you a website…',body:'okay so I built you a website instead of texting you like a normal person.\n\nI think that says enough.'},
+];
+
+async function s5(){
+  go(4);
+  const list=G('drlist');list.innerHTML='';
+  G('drct').textContent=drafts.length+' unsent';
+  drafts.forEach(d=>{
+    const el=document.createElement('div');el.className='drit';
+    el.innerHTML=`<div class="drmeta"><span class="drto">To: ${d.to}</span><span class="drts">${d.t}</span></div>
+      <div class="drsub">${d.sub}</div>
+      <div class="drpv">${d.pv}</div>
+      <div class="drex">${d.body.replace(/\n/g,'<br>')}</div>`;
+    el.addEventListener('click',()=>{
+      const was=el.classList.contains('op');
+      document.querySelectorAll('.drit').forEach(x=>x.classList.remove('op'));
+      if(!was)el.classList.add('op');
+    });
+    list.appendChild(el);
+  });
+  await wait(300);
+  document.querySelectorAll('#s5 .fi').forEach((el,i)=>setTimeout(()=>el.classList.add('show'),i*110));
+  setTimeout(()=>fi(G('s5nx')),2800);
+}
+G('s5nx').addEventListener('click',async()=>{hideAll(G('s5'));await wait(500);s6();});
+
+/* ── S6 SKY ── */
+function drawSky(id,shade){
+  const c=document.getElementById(id);if(!c)return;
+  const ctx=c.getContext('2d'),w=140,h=140;
+  const g=ctx.createLinearGradient(0,0,0,h);
+  if(shade==='a'){g.addColorStop(0,'#161e33');g.addColorStop(1,'#253558');}
+  else{g.addColorStop(0,'#1a2318');g.addColorStop(1,'#253528');}
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='rgba(255,255,255,.75)';
+  [[18,16],[55,9],[88,20],[112,7],[32,33],[74,26],[48,13],[98,30]].forEach(([x,y])=>{
+    ctx.beginPath();ctx.arc(x,y,1,0,Math.PI*2);ctx.fill();
+  });
+  ctx.fillStyle='rgba(255,255,255,.1)';
+  [[38,68,48,18],[88,88,42,17],[18,98,32,12]].forEach(([x,y,rw,rh])=>{
+    ctx.beginPath();ctx.ellipse(x,y,rw,rh,0,0,Math.PI*2);ctx.fill();
+  });
+  const mg=ctx.createRadialGradient(w*.75,h*.25,0,w*.75,h*.25,28);
+  mg.addColorStop(0,'rgba(255,240,200,.22)');mg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=mg;ctx.fillRect(0,0,w,h);
+}
+const splines=['at least the sky','is the same one.','','19° there.','21° here.','','still the same moon.'];
+
+async function s6(){
+  go(5);drawSky('skyme','a');drawSky('skyyou','b');
+  await wait(400);fi(G('skyw'));
+  await wait(800);
+  const sp=G('skypoem');sp.innerHTML='';sp.style.opacity='1';sp.classList.add('show');
+  for(const line of splines){
+    if(line){sp.innerHTML+=(sp.innerHTML?'<br>':'')+line;}
+    else sp.innerHTML+='<br>';
+    if(line)await wait(370);
+  }
+  await wait(500);fi(G('s6nx'));
+}
+G('s6nx').addEventListener('click',async()=>{
+  hideAll(G('s6'));G('skypoem').classList.remove('show');
+  await wait(500);s7();
+});
+
+/* ── S7 DOODLE ── */
+let doodle,dctx,drawing=false,lx=0,ly=0,dClr='#f4f1ed';
+
+function setupCanvas(){
+  doodle=G('doodle');dctx=doodle.getContext('2d');
+  const r=doodle.getBoundingClientRect();
+  doodle.width=r.width*devicePixelRatio;doodle.height=r.height*devicePixelRatio;
+  dctx.scale(devicePixelRatio,devicePixelRatio);
+  dctx.font='italic 13px DM Sans';dctx.fillStyle='rgba(255,255,255,.08)';
+  dctx.textAlign='center';
+  dctx.fillText('draw anything…',r.width/2,r.height/2);
+}
+function gp(e){const r=doodle.getBoundingClientRect();
+  if(e.touches)return{x:e.touches[0].clientX-r.left,y:e.touches[0].clientY-r.top};
+  return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function ds(e){e.preventDefault();drawing=true;const p=gp(e);lx=p.x;ly=p.y;}
+function dd(e){
+  if(!drawing)return;e.preventDefault();
+  const p=gp(e);dctx.strokeStyle=dClr;dctx.lineWidth=3;dctx.lineCap='round';dctx.lineJoin='round';
+  dctx.beginPath();dctx.moveTo(lx,ly);dctx.lineTo(p.x,p.y);dctx.stroke();
+  lx=p.x;ly=p.y;}
+function de(){drawing=false;}
+
+async function s7(){
+  go(6);
+  await wait(400);
+  document.querySelectorAll('#s7 .fi').forEach((el,i)=>setTimeout(()=>el.classList.add('show'),i*140));
+  setTimeout(()=>{
+    G('sentov').classList.remove('show');
+    setupCanvas();
+    doodle.addEventListener('mousedown',ds);doodle.addEventListener('mousemove',dd);
+    doodle.addEventListener('mouseup',de);doodle.addEventListener('mouseleave',de);
+    doodle.addEventListener('touchstart',ds,{passive:false});
+    doodle.addEventListener('touchmove',dd,{passive:false});
+    doodle.addEventListener('touchend',de);
+    document.querySelectorAll('.cdot').forEach(dot=>{
+      dot.addEventListener('click',()=>{
+        document.querySelectorAll('.cdot').forEach(d=>d.classList.remove('ac'));
+        dot.classList.add('ac');dClr=dot.dataset.c;});
+    });
+    G('clrb').addEventListener('click',()=>{
+      dctx.clearRect(0,0,doodle.width,doodle.height);
+      G('sentov').classList.remove('show');});
+  },600);
+}
+G('sdoodle').addEventListener('click',async()=>{
+  G('sentov').classList.add('show');
+  await wait(1700);hideAll(G('s7'));await wait(500);s8();
+});
+
+/* ── S8 LETTER ── */
+let noc=0;
+async function s8(){
+  go(7);await wait(400);fi(G('openbtn'));
+}
+G('openbtn').addEventListener('click',async()=>{
+  G('openbtn').style.cssText='opacity:0;pointer-events:none';
+  await wait(400);
+  const c=G('lcard');c.classList.add('vis');c.offsetHeight;
+  await wait(30);c.classList.add('shw');
+  await wait(400);
+  const msg='I was about to text you.\nThen I thought… maybe I\'ll just say it here.\nI miss you.';
+  const el=G('lcmsg');let t='';
+  for(const ch of msg){
+    t+=ch==='\n'?'<br>':ch;el.innerHTML=t;
+    await wait(ch==='.'?200:ch===','?150:36+Math.random()*25);
+  }
+});
+G('yesbtn').addEventListener('click',async()=>{
+  const r=G('mrep');r.textContent='I knew it 😌';r.classList.add('shw');
+  await wait(1800);s9();
+});
+G('nobtn').addEventListener('click',()=>{
+  noc++;const r=G('mrep');r.classList.remove('shw');
+  setTimeout(()=>{
+    r.textContent=noc===1?'Wrong answer. Try again.':noc===2?'I don\'t believe you 🙄':'Fine… I still do.';
+    r.classList.add('shw');if(noc>=3)setTimeout(s9,1800);
+  },200);
+});
+
+/* ── S9 ENDING ── */
+async function s9(){
+  go(8);await wait(400);
+  ['e1','e2','e3'].forEach((id,i)=>setTimeout(()=>fi(G(id)),i*480));
+  setTimeout(()=>{fi(G('shrbtn'));fi(G('rstbtn'));},1700);
+}
+G('shrbtn').addEventListener('click',()=>{
+  navigator.clipboard.writeText(window.location.href).catch(()=>{});
+  const t=G('toast');t.classList.add('shw');setTimeout(()=>t.classList.remove('shw'),2000);
+});
+G('rstbtn').addEventListener('click',()=>{
+  document.querySelectorAll('.fi').forEach(el=>el.classList.remove('show'));
+  G('s1vd').classList.remove('g');
+  document.querySelectorAll('.s1lbl').forEach(el=>el.classList.remove('show'));
+  G('s1nx').style.opacity='0';
+  G('lcard').classList.remove('vis','shw');G('lcmsg').innerHTML='';
+  G('mrep').classList.remove('shw');G('mrep').textContent='';noc=0;
+  G('openbtn').style.cssText='';
+  G('unfold').classList.remove('open');
+  G('vmpanel').style.display='none';G('vmpanel').style.opacity='';
+  G('vmtxt').style.display='none';G('vmtxt').innerHTML='';
+  G('pnotif').style.opacity='';G('vmprog').textContent='tap to play';
+  G('sentov').classList.remove('show');vmgoing=false;
+  G('skypoem').classList.remove('show');G('skypoem').innerHTML='';
+  G('skyw').classList.remove('show');
+  setTimeout(s1,80);
+});
+
+/* boot */
+s1();
+</script>
+</body>
+</html>
